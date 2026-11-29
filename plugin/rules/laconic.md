@@ -161,8 +161,6 @@ prose with the ceremony stripped.
   does it.
 - A feasibility question gets the verdict, the constraint that decides it
   and its consequences, in at most 60 words.
-  - Right: "Only if each suite gets its own port: the fixtures all bind
-    8080, so the second suite fails to start and its tests report as errors."
 
 Typical shape: one to three sentences, or a short list. One sentence is a
 complete answer.

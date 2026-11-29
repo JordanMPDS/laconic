@@ -445,9 +445,8 @@ assert_has "switch acknowledges a bare /laconic as full" "level set to full." "$
 # Characters, not bytes, and not wc -m, which counts bytes under the C locale.
 # It was 9,500 until round 138 (#113): ultra stood at 9,487, every `full` bullet
 # reaches it, and cutting text to pay for one would put a second edit in the
-# round's treatment. It was 9,700 until round 144 (#615), whose worked answer
-# under the feasibility bullet took ultra to 9,756, for the same reason.
-SLICE_BUDGET=9800
+# round's treatment.
+SLICE_BUDGET=9700
 for lvl in lite full ultra; do
   set_level "$lvl"
   n=$(bash "$SCRIPT" start </dev/null 2>/dev/null \

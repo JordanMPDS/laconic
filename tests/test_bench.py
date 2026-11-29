@@ -7473,6 +7473,10 @@ _expected_concurrent = {
     # Round 137's precheck: one shard a model at once, declaring
     # --concurrency 2, merged into one snapshot before judging.
     "round-137-precheck.json",
+    # Round 138's first sample and replication: round 136's design, two shards
+    # a side from two trees, merged into one snapshot a side.
+    "round-138-control.json", "round-138-edit.json",
+    "round-138-rep-control.json", "round-138-rep-edit.json",
     # #558's rate measurement: four simultaneous shards declaring
     # --concurrency 4, one per model and opus split by rep, then two more
     # haiku shards over reps 24 to 39 once opus finished; merged into one.

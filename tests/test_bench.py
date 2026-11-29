@@ -7494,6 +7494,10 @@ _expected_concurrent = {
     # replication was generated.
     "round-142-control.json", "round-142-edit.json",
     "round-142-control-session.json", "round-142-edit-session.json",
+    # Round 143's first sample: round 136's design, two shards a side from
+    # two trees, merged into one snapshot a side. Its primary failed, so no
+    # replication or destructive cell was generated.
+    "round-143-control.json", "round-143-edit.json",
     # #558's rate measurement: four simultaneous shards declaring
     # --concurrency 4, one per model and opus split by rep, then two more
     # haiku shards over reps 24 to 39 once opus finished; merged into one.

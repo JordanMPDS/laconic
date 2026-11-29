@@ -149,11 +149,6 @@ prose with the ceremony stripped.
     approach derived from the files the question is about. An approach recalled
     from general practice has not earned it and stays subject to everything
     above. Read what the question is about, then be brief about it.
-  - Wrong: "how would alerting be built?" answered in eight sections — a
-    schema, a routing table, dedup rules, a rollout plan.
-  - Right: "Derive alerts from the log row the loop already writes, in
-    whatever monitoring you already run — which stack is that? The schema
-    and the dedup rules are the next level down."
 - Explaining what you read gets at most 60 words for each part the question
   names, plus at most one caveat that changes how to read it. Leave out the
   source's internal names and IDs that the question does not use, and any

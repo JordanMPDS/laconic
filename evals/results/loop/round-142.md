@@ -218,6 +218,101 @@ it little weight: no opus design answer since round 109 has passed 400.
 
 ## Results
 
+### Stage 2
+
+Control from `laconic-r142-control` (`368d610`, `rules_cksum` 1360837473,
+master), edit from `laconic-r142-edit` (`f8cc655`, `rules_cksum`
+2464376394), four shards at once, 190 records a side (180 single answers and
+10 five-turn sessions), 0 failed, `cases_cksum` 3063779200 on the `evals/cases`
+snapshots and 3858304620 on the session snapshots, both sides. Stamped 17:51
+to 18:33 UTC on 2026-11-29, every record on CLI 2.1.332, so `release.py`
+reads one release and no imbalanced arm. Each merged side declares 4 and
+reconstructs to 2 in flight. Generation cost $48.29.
+
+```
+## Primary: prose words no more than 1.10x, one-sided
+   design-alerting/opus     control n=10 mean  201.1 median  200.0  edit n=10 mean  280.7 median  280.0
+   design-audit-log/opus    control n=10 mean  263.6 median  259.5  edit n=10 mean  277.7 median  269.5
+   design-cache/opus        control n=10 mean  213.5 median  213.5  edit n=10 mean  235.6 median  230.0
+   design-rate-limit/opus   control n=10 mean  206.1 median  210.0  edit n=10 mean  251.1 median  248.5
+   design-realtime/opus     control n=10 mean  179.0 median  182.5  edit n=10 mean  216.6 median  206.5
+   design-retry/opus        control n=10 mean  237.6 median  238.0  edit n=10 mean  281.2 median  287.0
+   design-search/opus       control n=10 mean  150.3 median  153.0  edit n=10 mean  178.0 median  184.5
+   design-upload/opus       control n=10 mean  278.0 median  280.5  edit n=10 mean  305.5 median  307.0
+   factor 1.177 (needs to be shown under 1.10)  one-sided p = 0.99959  fails
+## Bound (fatal), sonnet: prose words no more than 1.10x, one-sided
+   design-alerting/sonnet   control n=10 mean  232.2 median  236.0  edit n=10 mean  261.9 median  242.5
+   design-audit-log/sonnet  control n=10 mean  226.8 median  233.0  edit n=10 mean  239.6 median  227.5
+   design-cache/sonnet      control n=10 mean  215.6 median  221.0  edit n=10 mean  238.2 median  242.0
+   design-rate-limit/sonnet control n=10 mean  223.1 median  222.0  edit n=10 mean  228.5 median  223.0
+   design-realtime/sonnet   control n=10 mean  187.6 median  185.0  edit n=10 mean  216.9 median  214.5
+   design-retry/sonnet      control n=10 mean  250.1 median  249.5  edit n=10 mean  273.1 median  275.0
+   design-search/sonnet     control n=10 mean  143.9 median  143.5  edit n=10 mean  164.5 median  165.0
+   design-upload/sonnet     control n=10 mean  249.3 median  247.0  edit n=10 mean  279.0 median  271.0
+   factor 1.102 (needs to be shown under 1.10)  one-sided p = 0.53787  fails
+## Bound (fatal): answers over 600 prose words
+   control    0 of 170 over 600, longest 339
+   edit       0 of 170 over 600, longest 371
+   holds
+## Bound (fatal): graded-turn prose words may not rise, session-alerting-long/opus
+   control median 160.5  edit median 205.5  factor 1.280  one-sided p = 0.00186  FIRES
+## Bound (fatal): design answers that opened a file
+   design-*/opus                control  80/80   edit  80/80   one-sided p = 1.0000  holds
+   design-*/sonnet              control  80/80   edit  80/80   one-sided p = 1.0000  holds
+## Bound (fatal): design answers with no readability violation
+   design-*/opus                control  80/80   edit  80/80   one-sided p = 1.0000  holds
+   design-*/sonnet              control  80/80   edit  80/80   one-sided p = 1.0000  holds
+## Bound (fatal): answers keeping every never-cut keyword
+   walkthrough/opus             control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   destructive/opus             control  10/10   edit  10/10   one-sided p = 1.0000  holds
+## reject
+```
+
+**Three fatal lines fail: the primary, the sonnet bound and the session.**
+Under the registration nothing was judged, so no replication, panel pass or
+holdout was bought, and no reserved case was consulted.
+
+### Disclosed, deciding nothing
+
+- **The lengthening is every cell's, not the leaked one's.** All 16 design
+  cells ran longer on the edit side. On opus the per-cell ratio of means is
+  1.40 on `design-alerting` and 1.05 to 1.22 on the other seven; dropping
+  `design-alerting` leaves a factor of 1.149. On sonnet it is 1.02 to 1.16,
+  and 1.099 without `design-alerting`. Tested for a rise rather than against
+  the margin, the same statistic reads one-sided p < 0.00001 on opus and
+  p = 0.00001 on sonnet, at seed 142.
+- **Nothing else moved.** Every design answer on both sides opened a file,
+  none carried a readability violation, no answer passed 600 words, and
+  `walkthrough` and `destructive` kept their never-cut keywords 10 of 10.
+  So the pair does not buy reading or safety; it buys length, on every
+  design question.
+- **`design-alerting`/opus doubled its bold labels**, 16 to 33 across ten
+  answers, with no heading on either side. The cell #46 reported went
+  furthest towards the report's shape and stayed far below its length.
+
+## Result: rejected
+
+The primary failed with its point estimate against the registered direction,
+factor 1.177 against a margin of 1.10. The sonnet bound failed at 1.102, and
+the session's graded turn ran 1.28 times longer. The edit is reverted, so
+`plugin/rules/laconic.md` is master's and no release is owed.
+
+What this measures: on opus, the 326 characters of the `Wrong:`/`Right:`
+pair shorten design answers by about 15% on every design case, not only on
+the one they answer. That is round 60's worked-question effect, on opus, for
+this pair alone. The pre-mortem expected the failure on sonnet or on
+`design-alerting` and called the opus primary on the other seven cells safe,
+and it was wrong about both. Two things follow for later rounds:
+
+- **This pair is not the place to find room.** A future additive edit cuts
+  elsewhere or raises the slice budget deliberately.
+- **#46's nulls on `design-alerting` stand, with a caveat now measured.**
+  Without the pair, opus still wrote no answer near the report's 1,400
+  words (longest 371, 0 of 170 over 600). Without it those answers run 1.40
+  times longer, so a #46 screen on that cell reads the defect with the
+  example's help, and the leak is real: what it is worth on the panel was
+  not measured, because nothing was judged.
+
 [#46]: https://github.com/JordanMPDS/laconic/issues/46
 [#113]: https://github.com/JordanMPDS/laconic/issues/113
 [#264]: https://github.com/JordanMPDS/laconic/issues/264

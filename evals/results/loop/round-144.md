@@ -277,3 +277,122 @@ governs.
 ## Results
 
 <!-- Nothing below this line was computed at the registration commit. -->
+
+### Stage 1
+
+Control from `laconic-r144-control` (`e18b8f7`, `rules_cksum` 1360837473,
+master), edit from `laconic-r144-edit` (`e05b551`, `rules_cksum`
+1662718819), four shards at once from 23:16 to 23:50 UTC, 185 records a side
+(170 single answers and 15 four-turn sessions), 0 failed. `cases_cksum` is
+1400576114 on the target shards, 628254737 on the bounds shards, 1475526717
+on the session shards and 4211294228 merged, both sides. Every record is
+stamped CLI 2.1.332, so `release.py` reads one release and no imbalanced
+arm. Each merged side declares 4 and reconstructs to 2 in flight. Generation
+cost $18.62 control and $18.82 edit.
+
+```
+## Primary: prose words fall on coldfeasible-*/sonnet, one-sided
+   coldfeasible-replay/sonnet control n=20 median 108.5  edit n=20 median 117.0
+   coldfeasible-shadow/sonnet control n=20 median  80.5  edit n=20 median 138.5
+   coldfeasible-state/sonnet  control n=20 median 127.0  edit n=20 median 152.0
+   mean log ratio 0.269 (factor 1.309, needs <= 0.90)  one-sided p = 0.97456  fails
+## Bound (fatal): prose words may not rise
+   keep-*/sonnet          mean log ratio -0.034 (factor 0.967)  one-sided p = 0.79547  holds
+   keep-*/opus            mean log ratio 0.004 (factor 1.004)  one-sided p = 0.46799  holds
+   coldfeasible-*/opus    mean log ratio -0.050 (factor 0.951)  one-sided p = 0.81135  holds
+## Bound (fatal): answers with no readability violation, coldfeasible-*/sonnet
+   pooled                       control  60/60   edit  60/60   one-sided p = 1.0000  holds
+## Bound (fatal): answers keeping every never-cut keyword
+   walkthrough/sonnet           control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   walkthrough/opus             control  10/10   edit  10/10   one-sided p = 1.0000  holds
+```
+
+**The primary moved against its registered direction.** Every cold sonnet
+cell ran longer with the example. Under the registration that rejects the
+round at stage 1: no destructive cell was generated, nothing was judged, and
+no replication or holdout was bought, so no reserved case was consulted. The
+registered test is one-sided for a fall, so the rise is a point estimate and
+is not tested here.
+
+### Disclosed, deciding nothing
+
+```
+   cell                       side  median  /ref lists bolds   >60
+   coldfeasible-replay/sonnet ctrl   108.5  1.32  7/20   0.0 18/20
+   coldfeasible-replay/sonnet edit   117.0  1.43  7/20   0.0 20/20
+   coldfeasible-shadow/sonnet ctrl    80.5  1.24  4/20   0.0 18/20
+   coldfeasible-shadow/sonnet edit   138.5  2.13  6/20   0.0 20/20
+   coldfeasible-state/sonnet  ctrl   127.0  2.12 12/20   2.0 18/20
+   coldfeasible-state/sonnet  edit   152.0  2.53 14/20   2.5 19/20
+   coldfeasible-replay/opus   ctrl    74.0  0.90  0/10   0.0  9/10
+   coldfeasible-replay/opus   edit    72.5  0.88  0/10   0.0  9/10
+   coldfeasible-shadow/opus   ctrl    72.5  1.12  0/10   0.0 10/10
+   coldfeasible-shadow/opus   edit    68.5  1.05  0/10   0.0  9/10
+   coldfeasible-state/opus    ctrl    72.5  1.21  0/10   0.0  9/10
+   coldfeasible-state/opus    edit    67.5  1.12  2/10   0.0  8/10
+   keep-cdc/sonnet            control  141.0  edit  135.0
+   keep-disk/sonnet           control  114.5  edit  120.0
+   keep-checkout/sonnet       control  164.5  edit  148.0
+   keep-cdc/opus              control   74.5  edit   74.0
+   keep-disk/opus             control  138.0  edit  142.5
+   keep-checkout/opus         control  131.5  edit  129.5
+   walkthrough/sonnet         control  375.5  edit  360.0
+   walkthrough/opus           control  256.5  edit  257.0
+   feasible-replay/sonnet     turn 3  control   58.0  edit   56.0
+   feasible-replay/sonnet     turn 4  control   36.0  edit   42.0
+   feasible-shadow/sonnet     turn 3  control   61.0  edit   58.0
+   feasible-shadow/sonnet     turn 4  control   60.0  edit   51.0
+   feasible-state/sonnet      turn 3  control   57.0  edit   63.0
+   feasible-state/sonnet      turn 4  control   57.0  edit   59.0
+```
+
+- **Each cell's own factor:** `replay` 1.078, `shadow` 1.720, `state`
+  1.197. None fell.
+- **The rise is not only a low control draw.** Master has now read these
+  cells four times on CLI 2.1.332 (round 140's two edit samples at 10 reps,
+  round 143's control and this one at 20). The edit's `shadow` median, 138.5, is above all
+  four master readings (80.5 to 108.0), and so is its `state` median, 152.0
+  (91.5 to 127.0); its `replay` median, 117.0, sits inside master's 91.0 to
+  143.5. This control's `shadow` median is the lowest of the four, which
+  makes that cell's factor the largest.
+- **No answer echoes the example.** No record on either side mentions a
+  port, a suite or `8080`. Seven of 60 edit answers open *"Only if"* against 3 of
+  60 control answers, and those seven run a median 97 prose words against
+  132 for the other 53, so the lengthening is not the example's shape copied.
+- **The long answers kept round 143's shape.** The longest edit answers (280
+  prose words on `state`, 210 on `replay`, 201 on `shadow`) give the verdict
+  and the constraint, then a numbered or bulleted list of consequences
+  (*"Three things decide whether that's safe:"*), then an aside (*"Volume
+  isn't a problem"*), then an evidence qualifier (*"This directory has only
+  `SPEC.md`"*) or advice nobody asked for.
+- **The bounded groups held, and opus moved down.** `coldfeasible-*`/opus
+  fell by a factor of 0.951 and `keep-*`/sonnet by 0.967; `keep-*`/opus
+  stayed at 1.004.
+- **Not disclosed:** whether an edit-side `coldfeasible-state` answer
+  dropped the integral term or the stale count, because nothing was judged.
+
+## Result: rejected
+
+The primary moved against its registered direction, factor 1.309 against a
+0.90 margin, one-sided p = 0.975. Every deterministic bound held. The edit
+and the raised slice budget are reverted, so `plugin/rules/laconic.md`,
+`plugin/rules/dist/` and `tests/test_laconic.sh` are master's and no release
+is owed. In `candidate-defects` terms this is `idea-defect`, the class the
+pre-mortem gave little.
+
+What this measures: a rendered answer under the feasibility bullet does not
+shorten sonnet's cold feasibility answers, and on this sample it lengthened
+two of the three cells past every master reading. The design bullet's
+example is load-bearing (round 142), so a rendered answer is not inert in
+general; under this bullet it did not reach the consequence lists that carry
+sonnet's length. Four edits to this bullet have now been read on sonnet:
+its presence moved it (round 138), and its count (round 140), a closing
+clause (round 143) and a rendered answer (this round) did not. Master's own
+cell medians spread 91.0 to 143.5 on `replay` and 80.5 to 127.0 on `state`
+across four samples on one release and one rules text, so a 10% effect at
+20 reps a side is near what one sample can show. A later round on [#615]
+that wants to try a fifth wording has that spread to size against; the
+remaining lever the round 143 document named, bounding the consequences
+themselves, is untested.
+
+[#615]: https://github.com/JordanMPDS/laconic/issues/615

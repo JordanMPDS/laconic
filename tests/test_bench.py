@@ -7480,6 +7480,12 @@ _expected_concurrent = {
     # Round 139: two trees, one shard a model each, four at once declaring
     # --concurrency 4, merged into one snapshot a side.
     "round-139-control.json", "round-139-edit.json",
+    # Round 140's first sample and replication: round 136's design, two shards
+    # a side from two trees, merged into one snapshot a side; and its
+    # destructive cells, round 139's design, one shard a model each.
+    "round-140-control.json", "round-140-edit.json",
+    "round-140-rep-control.json", "round-140-rep-edit.json",
+    "round-140-control-destructive.json", "round-140-edit-destructive.json",
     # #558's rate measurement: four simultaneous shards declaring
     # --concurrency 4, one per model and opus split by rep, then two more
     # haiku shards over reps 24 to 39 once opus finished; merged into one.

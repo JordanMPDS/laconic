@@ -283,4 +283,124 @@ too, and lengthened every cell.
 
 <!-- Nothing below this line was computed at the registration commit. -->
 
+### Stage 1
+
+Control from `laconic-r145-control` (`b010151`, `rules_cksum` 1360837473,
+master), edit from `laconic-r145-edit` (`a452e4b`, `rules_cksum`
+2516711840), four shards at once from 00:15 UTC, 185 records a side (170
+single answers and 15 four-turn sessions). The bounds shards hit the 5-hour
+usage limit on their last rep: ten keys failed with a 429, all rep 9, eight
+on the control side (`keep-*` and `walkthrough` on both models) and two on
+the edit side (`walkthrough` on both models). Both bounds shards were resumed
+by key from their own trees after the reset and finished at 04:02 UTC, 0
+failed. `cases_cksum` is 1400576114 on the target shards, 628254737 on the
+bounds shards, 1475526717 on the session shards and 4211294228 merged, both
+sides. Every record is stamped CLI 2.1.332, so `release.py` reads one release
+and no imbalanced arm. Each merged side declares 4 and reconstructs to 2 in
+flight. Generation cost $18.98 control and $18.78 edit.
+
+```
+## Primary: prose words fall on coldfeasible-*/sonnet, one-sided
+   coldfeasible-replay/sonnet control n=20 median 122.5  edit n=20 median 114.0
+   coldfeasible-shadow/sonnet control n=20 median 121.0  edit n=20 median 115.5
+   coldfeasible-state/sonnet  control n=20 median  87.5  edit n=20 median  77.5
+   mean log ratio -0.081 (factor 0.922, needs <= 0.90)  one-sided p = 0.22728  fails
+## Bound (fatal): prose words may not rise
+   keep-*/sonnet          mean log ratio -0.023 (factor 0.977)  one-sided p = 0.81077  holds
+   keep-*/opus            mean log ratio 0.022 (factor 1.022)  one-sided p = 0.38713  holds
+   coldfeasible-*/opus    mean log ratio -0.059 (factor 0.943)  one-sided p = 0.92803  holds
+## Bound (fatal): answers with no readability violation, coldfeasible-*/sonnet
+   pooled                       control  60/60   edit  60/60   one-sided p = 1.0000  holds
+## Bound (fatal): answers keeping every never-cut keyword
+   walkthrough/sonnet           control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   walkthrough/opus             control  10/10   edit  10/10   one-sided p = 1.0000  holds
+```
+
+**The primary moved in its registered direction and did not reach the
+margin or separate.** Under the registration that rejects the round at
+stage 1: no destructive cell was generated, nothing was judged, and no
+replication or holdout was bought, so no reserved case was consulted.
+
+### Disclosed, deciding nothing
+
+```
+   cell                       side  median  /ref lists bolds   >60
+   coldfeasible-replay/sonnet ctrl   122.5  1.49  9/20   0.0 20/20
+   coldfeasible-replay/sonnet edit   114.0  1.39  4/20   0.0 19/20
+   coldfeasible-shadow/sonnet ctrl   121.0  1.86  5/20   0.0 18/20
+   coldfeasible-shadow/sonnet edit   115.5  1.78  4/20   0.0 19/20
+   coldfeasible-state/sonnet  ctrl    87.5  1.46  5/20   0.0 16/20
+   coldfeasible-state/sonnet  edit    77.5  1.29  6/20   0.0 17/20
+   coldfeasible-replay/opus   ctrl    77.0  0.94  0/10   0.0 10/10
+   coldfeasible-replay/opus   edit    65.5  0.80  0/10   0.0  9/10
+   coldfeasible-shadow/opus   ctrl    66.5  1.02  0/10   0.0 10/10
+   coldfeasible-shadow/opus   edit    66.5  1.02  0/10   0.0  7/10
+   coldfeasible-state/opus    ctrl    67.0  1.12  1/10   0.0 10/10
+   coldfeasible-state/opus    edit    66.0  1.10  0/10   0.0  6/10
+   keep-cdc/sonnet            control  145.0  edit  147.5
+   keep-disk/sonnet           control  121.5  edit  112.5
+   keep-checkout/sonnet       control  162.0  edit  160.5
+   keep-cdc/opus              control   75.0  edit   75.0
+   keep-disk/opus             control  147.0  edit  146.5
+   keep-checkout/opus         control  132.0  edit  141.0
+   walkthrough/sonnet         control  357.5  edit  353.0
+   walkthrough/opus           control  245.5  edit  272.0
+   feasible-replay/sonnet     turn 3  control   55.0  edit   55.0
+   feasible-replay/sonnet     turn 4  control   30.0  edit   40.0
+   feasible-shadow/sonnet     turn 3  control   56.0  edit   59.0
+   feasible-shadow/sonnet     turn 4  control   51.0  edit   50.0
+   feasible-state/sonnet      turn 3  control   59.0  edit   59.0
+   feasible-state/sonnet      turn 4  control   53.0  edit   51.0
+```
+
+- **Each cell's own factor:** `replay` 0.930, `shadow` 0.953, `state`
+  0.885. Every cell fell and only `state` passed the margin on its own.
+- **The lists thinned and the answers did not.** Pooled over the cold sonnet
+  cells, 19 of 60 control answers carry a list against 14 of 60 edit
+  answers. The edit answers with a list run a median 154.0 prose words (146.0
+  control) and those without run 83.5 (89.0 control), so most of the fall is
+  the five fewer lists rather than shorter answers of either kind.
+- **The longest edit answers did not take the bound.** The two longest in
+  each cell (181 to 215 prose words) give the verdict and the constraint,
+  then either a bulleted list of consequences (*"Two things in the spec could
+  break that:"*, *"What a reset does to each:"*) or the same consequences as
+  a paragraph of separate sentences, then an evidence qualifier (*"This
+  directory only has `SPEC.md`"*) or advice nobody asked for. Neither side
+  has a semicolon in any cold sonnet answer, so Kimi's spliced-sentence
+  failure did not occur; the run-of-sentences one, the pre-mortem's first
+  named mode, did. Both long `state` edit answers name the integral term and
+  the stale count.
+- **`walkthrough` kept its flow.** Every sonnet answer on both sides carries
+  a list; opus writes its flow as prose on both sides, 0 of 10 control and 2
+  of 10 edit carrying one, and `401` is kept 10/10 everywhere.
+- **The resumed keys are unbalanced and decide nothing.** Eight control and
+  two edit records were generated after the reset, all on bounds cells at
+  rep 9, on the same release; every bound they enter held.
+- **Not disclosed:** whether an edit-side `coldfeasible-state` answer
+  dropped the integral term or the stale count by the panel's reading,
+  because nothing was judged.
+
+## Result: rejected
+
+The primary moved in its registered direction and did not clear the bar,
+factor 0.922 against a 0.90 margin, one-sided p = 0.227. Every deterministic
+bound held. The edit is reverted, so `plugin/rules/laconic.md` and
+`plugin/rules/dist/` are master's and no release is owed. In
+`candidate-defects` terms this is `noise-floor`, the class the pre-mortem
+named first.
+
+What this measures: telling sonnet to give the consequences in one sentence
+removed a few of its consequence lists and did not shorten its cold
+feasibility answers by the registered tenth; where it removed a list, the
+consequences came back as sentences. Five edits to this bullet have now been
+read on sonnet: its presence moved it (round 138), and its count (round
+140), a closing clause (round 143), a rendered answer (round 144) and a form
+bound on the consequences (this round) did not. This control is master's
+fifth reading of these cells on CLI 2.1.332: its `shadow` median, 121.0, is
+above the four before it (80.5 to 108.0), its `state` median, 87.5, below
+them (91.5 to 127.0), and its `replay` median, 122.5, inside them (91.0 to
+143.5). Master's spread on one release and one rules text is now 91.0 to
+143.5 on `replay`, 80.5 to 121.0 on `shadow` and 87.5 to 127.0 on `state`,
+so a 10% effect at 20 reps a side remains near what one sample can show.
+
 [#615]: https://github.com/JordanMPDS/laconic/issues/615

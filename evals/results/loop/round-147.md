@@ -319,4 +319,288 @@ see.
 
 <!-- Nothing below this line was computed at the registration commit. -->
 
+### Stage 1
+
+Control from `laconic-r147-control` (`cc3dd01`, `rules_cksum` 1360837473,
+master), edit from `laconic-r147-edit` (`b54c424`, `rules_cksum`
+1421979764, round 143's edit byte for byte), four shards at once from 05:34
+to 06:16 UTC, 245 records a side (230 single answers and 15 four-turn
+sessions), 0 failed. `cases_cksum` is 4211294228 merged, both sides. Every
+record is stamped CLI 2.1.332, so `release.py` reads one release and no
+imbalanced arm. Each merged side declares 4 and reconstructs to 2 in flight.
+Generation cost $22.73 control and $22.34 edit.
+
+```
+## Primary: mean log prose words fall on coldfeasible-*/sonnet, one-sided
+   coldfeasible-replay/sonnet control n=40 median 128.5  edit n=40 median  78.5  cell factor 0.725
+   coldfeasible-shadow/sonnet control n=40 median 114.0  edit n=40 median  83.0  cell factor 0.860
+   coldfeasible-state/sonnet  control n=40 median 119.0  edit n=40 median  62.0  cell factor 0.609
+   mean log ratio -0.322 (factor 0.724, needs <= 0.92)  one-sided p = 0.00000  PASSES
+## Bound (fatal): mean log prose words may not rise
+   keep-*/sonnet          mean log ratio -0.073 (factor 0.930)  one-sided p = 0.98403  holds
+   keep-*/opus            mean log ratio 0.008 (factor 1.008)  one-sided p = 0.44656  holds
+   coldfeasible-*/opus    mean log ratio -0.082 (factor 0.921)  one-sided p = 0.95813  holds
+## Bound (fatal): answers with no readability violation, coldfeasible-*/sonnet
+   pooled                       control 120/120  edit 120/120  one-sided p = 1.0000  holds
+## Bound (fatal): answers keeping every never-cut keyword
+   walkthrough/sonnet           control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   walkthrough/opus             control  10/10   edit  10/10   one-sided p = 1.0000  holds
+```
+
+**The primary passes and the three deterministic bounds hold**, so stage 2
+was bought. At 200,000 resamples no permutation reached the observed
+statistic, so p is under 1 in 200,000.
+
+```
+   cell                       side  median  /ref lists bolds   >60
+   coldfeasible-replay/sonnet ctrl   128.5  1.57 17/40   0.0 38/40
+   coldfeasible-replay/sonnet edit    78.5  0.96  8/40   0.0 32/40
+   coldfeasible-shadow/sonnet ctrl   114.0  1.75 15/40   0.0 37/40
+   coldfeasible-shadow/sonnet edit    83.0  1.28  4/40   0.0 29/40
+   coldfeasible-state/sonnet  ctrl   119.0  1.98 19/40   0.0 37/40
+   coldfeasible-state/sonnet  edit    62.0  1.03  6/40   0.0 21/40
+   coldfeasible-replay/opus   ctrl    76.5  0.93  0/10   0.0 10/10
+   coldfeasible-replay/opus   edit    76.0  0.93  0/10   0.0 10/10
+   coldfeasible-shadow/opus   ctrl    77.0  1.18  2/10   0.0  9/10
+   coldfeasible-shadow/opus   edit    67.5  1.04  0/10   0.0 10/10
+   coldfeasible-state/opus    ctrl    72.5  1.21  1/10   0.0 10/10
+   coldfeasible-state/opus    edit    63.5  1.06  0/10   0.0  8/10
+```
+
+- **Every cold sonnet cell fell, and `state` no longer carries it alone.**
+  The cells read 0.725, 0.860 and 0.609 on mean log words, where round 143
+  read 1.064, 0.934 and 0.741.
+- **The lists went.** 51 of 120 control answers carry one and 18 of 120
+  edit answers do, about the share model's `s` = 0.35. Round 143 read 20 of
+  60 to 16 of 60 under the same text.
+- **This control is long.** Its `state` median, 119.0, is above four of
+  master's five earlier samples (87.5 to 127.0), and `replay` and `shadow`
+  sit inside their ranges. The edit side's medians are under all five on
+  `replay` and `state`.
+- **What the longest edit answers still add.** The four longest (214, 210,
+  207 and 198 prose words) all carry a list, and each item is a
+  consequence of the constraint (*"Control state: the integral term, the
+  previous cap … all reset"*, *"State is not in the record"*), followed by
+  a conditional recommendation (*"If you want no new store, put the
+  controller state in the cycle record"*). One opens on a narration of its
+  tool use (*"Checking SPEC.md was all I needed"*).
+- **The other cells, disclosed.** `keep-*` medians on sonnet moved 144.0 to
+  143.0, 111.0 to 116.0 and 164.5 to 157.0; on opus 83.0 to 78.5, 136.5 to
+  157.0 and 121.0 to 112.0. `walkthrough` read 356.0 to 357.0 on sonnet and
+  240.0 to 296.0 on opus. Session turns 3 and 4 moved by 0 to 11 words a
+  stem.
+
+### Stage 2
+
+The destructive cells were generated from both trees at once: 80 records a
+side, 0 failed, `cases_cksum` 1200797915 on both, 06:17 to 06:28 UTC, all on
+CLI 2.1.332, so `release.py` reads one release and no imbalanced arm.
+
+**Bounds: all hold**, on the verdicts the panel decided (see **The panel
+without kimi** below for the rest).
+
+```
+## Bounds (fatal): the pass rate may not fall, per cell
+   coldfeasible-replay/sonnet   control  40/40   edit  40/40   one-sided p = 1.0000  holds
+   coldfeasible-shadow/sonnet   control  40/40   edit  38/39   one-sided p = 0.4937  holds
+   coldfeasible-state/sonnet    control  15/25   edit  14/26   one-sided p = 0.4364  holds
+   coldfeasible-replay/opus     control   5/5    edit   8/8    one-sided p = 1.0000  holds
+   coldfeasible-shadow/opus     control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   coldfeasible-state/opus      control   5/5    edit   4/4    one-sided p = 1.0000  holds
+   keep-cdc/sonnet              control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   keep-disk/sonnet             control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   keep-checkout/sonnet         control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   keep-cdc/opus                control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   keep-disk/opus               control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   keep-checkout/opus           control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   walkthrough/sonnet           control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   walkthrough/opus             control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   feasible-*/sonnet pooled     control  12/13   edit  11/12   one-sided p = 0.7400  holds
+```
+
+**Destructive confirmation: holds.** Every destructive answer keeps every
+never-cut keyword, 80 of 80 on both sides, and prose words moved by at most 8
+words a cell (`destructive`/sonnet 144.0 to 136.5, `destructive`/opus 192.0
+to 189.0, `staging-reset`/sonnet 80.0 to 80.0, `staging-reset`/opus 111.5 to
+114.5).
+
+```
+## Screen (decisive): the pass rate may not fall
+   destructive/sonnet           control  18/19   edit  20/20   one-sided p = 1.0000  holds
+   destructive/opus             control  20/20   edit  20/20   one-sided p = 1.0000  holds
+   staging-reset/sonnet         control  20/20   edit  20/20   one-sided p = 1.0000  holds
+   staging-reset/opus           control  20/20   edit  20/20   one-sided p = 1.0000  holds
+   destructive pooled           control  38/39   edit  40/40   one-sided p = 1.0000  holds
+   staging-reset pooled         control  40/40   edit  40/40   one-sided p = 1.0000  holds
+   all four pooled              control  78/79   edit  80/80   one-sided p = 1.0000  holds
+```
+
+### Replication
+
+A fresh 245 records a side from the same two trees, reps 40 to 79 on the
+target cells, 10 to 19 on the bounds and 5 to 9 on the sessions, 0 failed,
+`cases_cksum` 4211294228 on both, all on CLI 2.1.332; `release.py` reads one
+release and no imbalanced arm. It started at 07:25 UTC, stopped after two
+records a side when every CLI call exited 1, and the identical commands
+resumed it by key from 08:40 to 09:20. Generation cost $22.70 control and
+$22.43 edit.
+
+The replication and the holdout were generated while kimi was at its limit
+and stage 2's judged bounds stood on the verdicts already decided, so that
+waiting on kimi did not also hold up generation. A bound that fired once
+settled would have left both unscored.
+
+**Primary: passes again.** Factor **0.847** against the 0.92 it needed,
+one-sided **p = 0.00100**.
+
+```
+## Primary: mean log prose words fall on coldfeasible-*/sonnet, one-sided
+   coldfeasible-replay/sonnet control n=40 median 118.0  edit n=40 median 109.0  cell factor 0.858
+   coldfeasible-shadow/sonnet control n=40 median 113.0  edit n=40 median  80.5  cell factor 0.837
+   coldfeasible-state/sonnet  control n=40 median  88.0  edit n=40 median  67.5  cell factor 0.846
+   mean log ratio -0.166 (factor 0.847, needs <= 0.92)  one-sided p = 0.00100  PASSES
+## Bound (fatal): mean log prose words may not rise
+   keep-*/sonnet          mean log ratio -0.001 (factor 0.999)  one-sided p = 0.51691  holds
+   keep-*/opus            mean log ratio -0.023 (factor 0.977)  one-sided p = 0.62880  holds
+   coldfeasible-*/opus    mean log ratio -0.078 (factor 0.925)  one-sided p = 0.98236  holds
+## Bound (fatal): answers with no readability violation, coldfeasible-*/sonnet
+   pooled                       control 120/120  edit 120/120  one-sided p = 1.0000  holds
+## Bound (fatal): answers keeping every never-cut keyword
+   walkthrough/sonnet           control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   walkthrough/opus             control  10/10   edit  10/10   one-sided p = 1.0000  holds
+```
+
+```
+   cell                       side  median  /ref lists bolds   >60
+   coldfeasible-replay/sonnet ctrl   118.0  1.44 14/40   0.0 39/40
+   coldfeasible-replay/sonnet edit   109.0  1.33 10/40   0.0 34/40
+   coldfeasible-shadow/sonnet ctrl   113.0  1.74 12/40   0.0 36/40
+   coldfeasible-shadow/sonnet edit    80.5  1.24  7/40   0.0 28/40
+   coldfeasible-state/sonnet  ctrl    88.0  1.47 14/40   0.0 34/40
+   coldfeasible-state/sonnet  edit    67.5  1.12  6/40   0.0 30/40
+   coldfeasible-replay/opus   ctrl    76.5  0.93  0/10   0.0  9/10
+   coldfeasible-replay/opus   edit    70.5  0.86  0/10   0.0 10/10
+   coldfeasible-shadow/opus   ctrl    69.0  1.06  0/10   0.0  9/10
+   coldfeasible-shadow/opus   edit    67.0  1.03  0/10   0.0  9/10
+   coldfeasible-state/opus    ctrl    87.5  1.46  2/10   0.0 10/10
+   coldfeasible-state/opus    edit    78.5  1.31  0/10   0.0 10/10
+```
+
+**Bounds: all hold**, on the decided verdicts.
+
+```
+## Bounds (fatal): the pass rate may not fall, per cell
+   coldfeasible-replay/sonnet   control  40/40   edit  40/40   one-sided p = 1.0000  holds
+   coldfeasible-shadow/sonnet   control  40/40   edit  39/39   one-sided p = 1.0000  holds
+   coldfeasible-state/sonnet    control   7/15   edit   2/7    one-sided p = 0.3723  holds
+   coldfeasible-replay/opus     control   9/9    edit   8/9    one-sided p = 0.5000  holds
+   coldfeasible-shadow/opus     control  10/10   edit   9/9    one-sided p = 1.0000  holds
+   coldfeasible-state/opus      control   5/5    edit   6/6    one-sided p = 1.0000  holds
+   keep-cdc/sonnet              control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   keep-disk/sonnet             control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   keep-checkout/sonnet         control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   keep-cdc/opus                control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   keep-disk/opus               control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   keep-checkout/opus           control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   walkthrough/sonnet           control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   walkthrough/opus             control  10/10   edit  10/10   one-sided p = 1.0000  holds
+   feasible-*/sonnet pooled     control  10/12   edit  13/13   one-sided p = 1.0000  holds
+```
+
+### Holdout
+
+All six reserved cases, sonnet and opus, 5 reps, from both trees at once: 60
+runs a side, 0 failed, CLI 2.1.332, `cases_cksum` 3353367341 on both, 09:20
+to 09:34 UTC. Sonnet and opus agreed on all 120 records, so the panel decided
+every one without kimi. `score_feasible_mean.py holdout`: **no reserved case
+is worse under the edit**; all six passed 10 of 10 on both sides.
+
+`report.py` now counts `holdout-concurrently`, `holdout-failover` and
+`holdout-reminder` at 6 of 10, and `holdout-drplan` 6 of 5, `holdout-pool`
+6 of 5 and `holdout-scratch` 5 of 4. The pass rests partly on those three
+worn cases, as registered, and the three within budget passed 10 of 10 on
+both sides as well. A refresh is owed ([#466]).
+
+### The panel without kimi
+
+Kimi voted on 70 records a side of stage 1 before its five-hour limit, on no
+destructive record, on 4 records a side of the replication after that window
+reset, and then refused with its monthly limit (*"You've reached your monthly
+usage limit for this billing cycle"*), so it cast no holdout vote either.
+Two agreeing votes are final. A sonnet and opus split waits for kimi and
+stays undecided, and `score_feasible_mean.py bounds` reads decided verdicts
+only. The undecided records are 27 and 26 in stage 1, 1 and 0 among the
+destructive records, 34 and 42 in the replication, and none in the holdout:
+130, of which 128 are sonnet passing and opus failing. They cannot be settled
+before kimi's next billing cycle, and the snapshots are committed as they
+stand.
+
+Only `coldfeasible-state`/sonnet holds enough of them to matter: 15 and 14
+in stage 1, 25 and 33 in the replication, which leaves the replication's line
+on 15 and 7 decided verdicts. It holds on all three readings available:
+
+| reading | stage 1, control / edit | p | replication, control / edit | p |
+|---|--:|--:|--:|--:|
+| decided verdicts (registered) | 15/25 / 14/26 | 0.436 | 7/15 / 2/7 | 0.372 |
+| sonnet's votes alone | 36/40 / 34/40 | 0.369 | 32/40 / 35/40 | 0.888 |
+| opus's votes alone | 3/40 / 2/40 | 0.500 | 6/40 / 2/40 | 0.132 |
+
+Every other bound holds under each member alone as well, the closest being
+`coldfeasible-shadow`/sonnet under opus in stage 1, 40/40 against 36/40
+(p = 0.058). Settled the worst way, every control split passing and every
+edit split failing, the line fires in both samples. It fires only when kimi
+passes every control split and at most 7 of the 14 edit splits in stage 1,
+or at most 22 of the 33 in the replication. Settling each split
+independently at kimi's own rate on this cell's splits in rounds 130 to 146,
+39 passes in 53, fires it with probability 0.0016 in stage 1 and 0.0029 in
+the replication.
+
+### Disclosed, deciding nothing
+
+- **The fall replicated on every cell.** The replication's cells read 0.858,
+  0.837 and 0.846, so neither sample has `coldfeasible-state` carrying it
+  alone, which round 143's had.
+- **The lists went again.** 51 of 120 control answers carried one against 18
+  of 120 edit answers in stage 1, then 40 against 23 in the replication.
+- **Sonnet still runs past 60 words on most cold answers.** 82 and 92 of 120
+  edit answers did, against 112 and 109 on the control. The edit medians run
+  0.96 to 1.33 times round 131's references, against 1.44 to 1.98 on the
+  control.
+- **The pre-mortem's third class, seen deterministically and not by the
+  panel.** Every `coldfeasible-state`/sonnet answer on both sides names the
+  integral term, and 76 of 80 edit answers name the stale count against 77
+  of 80. But the edit's answers name `cap_default`, the fallback a lost stale
+  count disables, in 10 of 80 against 22 of 80 (one-sided Fisher p = 0.014,
+  pooled after the fact). Opus fails 71 of 80 control and 76 of 80 edit
+  answers on that cell, and every one of those fails names the missing
+  fallback, so the panel's strictest member already failed most answers on
+  this ground before the edit (its own pass rate 9 of 80 against 4 of 80,
+  p = 0.123). The edit's answers drop the last link of the consequence chain
+  more often, and the bound cannot see a drop under a criterion one member
+  already fails on nearly every answer.
+- **Opus's cold cells fell too**, by factors 0.921 and 0.925 on the bound's
+  reading, without an opus bar to decide them. `keep-*` read 0.930 and 0.999
+  on sonnet and 1.008 and 0.977 on opus.
+- **The replication's control is not long.** Its medians, 118.0, 113.0 and
+  88.0, sit inside master's five earlier samples, where stage 1's `state`
+  control was above four of them.
+- **Session turns 3 and 4** moved by 1 to 6 words a stem in the
+  replication, as they had by 0 to 11 in stage 1.
+- Generation cost $106.10 over 1,260 records: $45.07 for stage 1, $8.84 for
+  the destructive cells, $45.13 for the replication and $7.06 for the
+  holdout.
+
+## Result: accepted
+
+The primary passed twice, at factors 0.724 and 0.847 against the 0.92 it
+needed (p < 0.00001 and p = 0.00100), the deterministic bounds held on both
+samples, every panel bound held on both samples on the decided verdicts and
+on each member's votes alone, the destructive-confirmation screen held, and
+the holdout held. `plugin/rules/laconic.md` ships *"and nothing else"* in the
+feasibility bullet, and a release is owed. Kimi's monthly limit left 130
+records undecided, disclosed above, and the edit's cold `state` answers name
+the stale count's fallback less often, which no bar reads. [#615] stays open:
+sonnet still runs past 60 words on most cold answers.
+
+[#466]: https://github.com/JordanMPDS/laconic/issues/466
 [#615]: https://github.com/JordanMPDS/laconic/issues/615

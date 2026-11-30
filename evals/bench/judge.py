@@ -57,6 +57,15 @@ INFRA_REASONS = (REASON_JUDGE_CALL_FAILED, REASON_UNPARSEABLE)
 PANEL = ("sonnet", "opus", "kimi")
 KIMI_MODEL = "kimi-code/kimi-for-coding"
 KIMI_TIMEOUT = 300
+# kimi's two subscription caps, by the words of its 429 (#621). Either one fails
+# every call until it lifts, and a pass that kept asking spawned kimi twice a
+# record to learn the same thing: 4,652 refusals under the five-hour cap and 950
+# under the monthly one on 2026-11-30. A pass leaves a capped kimi alone - the
+# monthly cap for the rest of the pass, the five-hour one for KIMI_REPROBE_S at a
+# time, because that window can lift while a pass is still running. Wording this
+# does not recognise is an ordinary failure, handled as before.
+KIMI_CAPS = (("monthly usage limit", "monthly"), ("5-hour usage limit", "5-hour"))
+KIMI_REPROBE_S = 600
 # kimi's own system prompt with every tool removed (#411). Its default profile
 # has a shell, and it used it to search the filesystem for the files a
 # response names; the scratch dir it runs in was never a boundary.
@@ -371,6 +380,31 @@ def kimi_version(raw):
     return "unknown"
 
 
+def kimi_cap(output):
+    """"monthly" or "5-hour" when kimi's output is its usage-cap refusal, else
+    None (#621). Whitespace is collapsed first, so a wrapped line still reads."""
+    flat = " ".join((output or "").split())
+    for words, cap in KIMI_CAPS:
+        if words in flat:
+            return cap
+    return None
+
+
+def kimi_off_until(cap, now):
+    """The monotonic time before which a pass does not call a capped kimi."""
+    return float("inf") if cap == "monthly" else now + KIMI_REPROBE_S
+
+
+def waits_for_kimi(j):
+    """An undecided panel record that kimi's vote alone would settle: sonnet and
+    opus both voted, and kimi did not (#621)."""
+    panel = j.get("panel") or {}
+    return (_is_infra_failure(j)
+            and (panel.get("kimi") or {}).get("verdict") is None
+            and all((panel.get(m) or {}).get("verdict") is not None
+                    for m in PANEL if m != "kimi"))
+
+
 def _call_kimi(prompt):
     """One kimi judgment, retried once, blind in a fresh temp dir.
 
@@ -384,6 +418,9 @@ def _call_kimi(prompt):
     kimi's stream carries no token counts, so a vote's usage is its wall time
     and one turn, kept only when the vote arrived: a failed claude call carries
     no usage either (#443), and the record sums its members alike (#450).
+
+    A usage-cap refusal is not retried: the second attempt meets the same cap.
+    It comes back as `capped`, for the pass to stop asking (#621).
     """
     res = {"ok": False}
     for _ in range(2):
@@ -411,6 +448,11 @@ def _call_kimi(prompt):
                    "cli": kimi_version(p.stdout)}
             if res["ok"]:
                 res.update(duration_ms=ms, num_turns=1)
+            elif p.returncode:
+                cap = kimi_cap(p.stderr + "\n" + p.stdout)
+                if cap:
+                    res["capped"] = cap
+                    return res
         except (OSError, subprocess.TimeoutExpired) as e:
             print("kimi judgment attempt failed: %s" % type(e).__name__,
                   file=sys.stderr)
@@ -790,6 +832,10 @@ def main():
     # hundreds the stop exists to save.
     stop = {"streak": 0, "aborted": False}
     stop_lock = threading.Lock()
+    # A capped kimi, under the same lock (#621): `until` is when to ask it
+    # again, `cap` the last cap it refused with, `skipped` the judgments that
+    # did not ask it. Calls already in flight when the cap is found still run.
+    kimi_off = {"until": 0.0, "cap": None, "skipped": 0}
 
     def judge_one(r):
         """One judgment. Every call is an independent subprocess against an
@@ -811,6 +857,7 @@ def main():
         prompt = build_judge_prompt((case_dir / "prompt.md").read_text(),
                                     expect["trap"],
                                     metrics.graded_text(r, expect))
+        skipped = False
         if args.model:
             res = _call_blind(claude_bin, args.model, prompt)
             v = parse_verdict(res.get("text", "")) if res.get("ok") else \
@@ -831,8 +878,20 @@ def main():
                     # A vote kept from before #450 names no release.
                     cli[m] = kept_cli.get(m, "unknown")
                     continue
+                if m == "kimi":
+                    with stop_lock:
+                        skipped = time.monotonic() < kimi_off["until"]
+                        kimi_off["skipped"] += skipped
+                    if skipped:
+                        votes[m] = None
+                        continue
                 res = _call_kimi(prompt) if m == "kimi" else \
                     _call_blind(claude_bin, m, prompt)
+                if res.get("capped"):
+                    with stop_lock:
+                        kimi_off["cap"] = res["capped"]
+                        kimi_off["until"] = max(kimi_off["until"], kimi_off_until(
+                            res["capped"], time.monotonic()))
                 votes[m] = parse_verdict(res.get("text", "")) if res.get("ok") else None
                 # The release behind each vote the record holds: a member
                 # that cast none has nothing for a reader to stratify.
@@ -844,7 +903,11 @@ def main():
         v.update({"case": r["case"], "arm": r["arm"], "model": r["model"], "rep": r["rep"],
                   "usage": usage, "judge_cli": cli})
         with stop_lock:
-            if not _is_infra_failure(v):
+            # A split left for a kimi this pass did not ask is not a failure:
+            # sonnet and opus both answered, and a resume keeps their votes.
+            # Counted, eight of them in a row under kimi's monthly cap would
+            # stop a pass still deciding most of its records (#621).
+            if not _is_infra_failure(v) or (skipped and waits_for_kimi(v)):
                 stop["streak"] = 0
             else:
                 stop["streak"] += 1
@@ -892,6 +955,16 @@ def main():
               "file, so sonnet and opus decided those alone. Their verdicts are "
               "the panel's, but panel_agreement.py has no kimi vote for them"
               % (absent, len(prior["judgments"])))
+    if kimi_off["cap"]:
+        waiting = sum(map(waits_for_kimi, prior["judgments"]))
+        print("warning: kimi refused with its %s usage limit, so this pass did "
+              "not ask it on %d judgment(s). %d record(s) are sonnet and opus "
+              "splits waiting for kimi's vote alone; %s (#621)"
+              % (kimi_off["cap"], kimi_off["skipped"], waiting,
+                 "they cannot be settled until its billing cycle resets"
+                 if kimi_off["cap"] == "monthly" else
+                 "re-running this same command once the five-hour window "
+                 "ends asks kimi for those votes and nothing else"))
     if stop["aborted"]:
         sys.exit(
             "\nstopped after %d consecutive failed judge call(s). That is what "

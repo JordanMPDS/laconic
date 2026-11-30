@@ -2183,6 +2183,91 @@ with tempfile.TemporaryDirectory() as td_km:
         os.environ["PATH"] = _path_keep
         os.environ.pop("KIMI_STREAM", None)
 
+# --- #621: a capped kimi is recognised, not retried, and then left alone ---
+# The two refusals verbatim from kimi 0.38.0's stderr on 2026-11-30.
+_CAP_MONTHLY = ("error: failed to run prompt: provider.api_error: 429 You've "
+                "reached your monthly usage limit for this billing cycle. Your "
+                "quota will reset in the next cycle.")
+_CAP_5H = ("error: failed to run prompt: provider.api_error: 429 You've reached "
+           "your 5-hour usage limit. Your quota will reset when the current "
+           "5-hour window ends.")
+check("kimi_cap names the monthly and the five-hour cap, wrapped or not (#621)",
+      bench_judge.kimi_cap(_CAP_MONTHLY) == "monthly"
+      and bench_judge.kimi_cap(_CAP_5H.replace(" 5-hour usage", "\n  5-hour usage"))
+      == "5-hour")
+check("kimi_cap reads any other failure as no cap",
+      bench_judge.kimi_cap("error: 500 Internal Server Error") is None
+      and bench_judge.kimi_cap("") is None and bench_judge.kimi_cap(None) is None)
+check("a monthly cap is left alone for the pass, a five-hour one re-probed",
+      bench_judge.kimi_off_until("monthly", 5.0) == float("inf")
+      and bench_judge.kimi_off_until("5-hour", 5.0)
+      == 5.0 + bench_judge.KIMI_REPROBE_S)
+_wv = bench_judge.panel_verdict({"sonnet": _vote("pass"), "opus": _vote("fail"),
+                                 "kimi": None})
+check("waits_for_kimi: a sonnet/opus split with no kimi vote waits for it",
+      bench_judge.waits_for_kimi(_wv))
+check("waits_for_kimi: a decided record, or one missing opus too, does not",
+      not bench_judge.waits_for_kimi(bench_judge.panel_verdict(
+          {"sonnet": _vote("pass"), "opus": _vote("pass"), "kimi": None}))
+      and not bench_judge.waits_for_kimi(bench_judge.panel_verdict(
+          {"sonnet": _vote("pass"), "opus": None, "kimi": None})))
+
+with tempfile.TemporaryDirectory() as td_cap:
+    _calls = Path(td_cap) / "kimi-calls"
+    (Path(td_cap) / "kimi").write_text(
+        '#!/usr/bin/env bash\necho x >> "%s"\necho "%s" >&2\nexit 1\n'
+        % (_calls, _CAP_MONTHLY))
+    (Path(td_cap) / "kimi").chmod(0o755)
+    _path_keep = os.environ["PATH"]
+    os.environ["PATH"] = td_cap + os.pathsep + _path_keep
+    try:
+        _cres = bench_judge._call_kimi("grade this")
+    finally:
+        os.environ["PATH"] = _path_keep
+    check("_call_kimi returns a cap refusal as capped, without its retry",
+          _cres["ok"] is False and _cres.get("capped") == "monthly"
+          and len(_calls.read_text().splitlines()) == 1)
+
+    # A pass under the monthly cap: sonnet passes and opus fails every record,
+    # so each one waits for kimi. kimi is asked once, and ten splits in a row
+    # do not trip the eight-failure stop, because sonnet and opus answered.
+    _calls.unlink()
+    _vstub = Path(td_cap) / "claude-votes.sh"
+    _vstub.write_text(r'''#!/usr/bin/env bash
+[ "$1" = "--version" ] && { echo "0.0.0 (stub)"; exit 0; }
+cat >/dev/null
+v=pass; case " $* " in *" --model opus "*) v=fail;; esac
+cat <<JSON
+{"type":"system","subtype":"init","tools":[]}
+{"type":"result","is_error":false,"result":"{\"verdict\": \"$v\"}","num_turns":1,"total_cost_usd":0.001,"duration_ms":1,"usage":{"input_tokens":1,"output_tokens":1,"cache_creation_input_tokens":0,"cache_read_input_tokens":0}}
+JSON
+''')
+    _vstub.chmod(0o755)
+    _csnap = bench_run.new_snapshot(reps=10, models=["haiku"], level="full",
+                                    rules_cksum="1", arms=bench_run.ARMS)
+    _csnap["runs"] = [{"case": "floor", "arm": "baseline", "model": "haiku",
+                       "rep": i, "ok": True, "text": "some answer"}
+                      for i in range(10)]
+    _csnap_path = Path(td_cap) / "results.json"
+    bench_run.save_snapshot(_csnap_path, _csnap)
+    _cout = Path(td_cap) / "judgments.json"
+    _cproc = subprocess.run(
+        [sys.executable, str(ROOT / "evals" / "bench" / "judge.py"),
+         "--claude-bin", str(_vstub), "--results", str(_csnap_path),
+         "--out", str(_cout), "--judge-all", "--jobs", "1"],
+        capture_output=True, text=True,
+        env=dict(os.environ, PATH=td_cap + os.pathsep + os.environ["PATH"]))
+    _cj = json.loads(_cout.read_text())["judgments"] if _cout.exists() else []
+    check("a pass under kimi's monthly cap asks kimi once (#621)",
+          _calls.exists() and len(_calls.read_text().splitlines()) == 1)
+    check("and ten splits waiting for kimi do not stop the pass",
+          _cproc.returncode == 0 and "stopped after" not in _cproc.stderr
+          and len(_cj) == 10 and all(map(bench_judge.waits_for_kimi, _cj)))
+    check("and the pass says which cap, what it skipped and what waits",
+          "monthly usage limit, so this pass did not ask it on 9 judgment(s). "
+          "10 record(s)" in _cproc.stdout
+          and "until its billing cycle resets" in _cproc.stdout)
+
 check("kimi_version reads the system.version line, else 'unknown'",
       bench_judge.kimi_version("\n".join([_KM, _KA])) == "0.38.0"
       and bench_judge.kimi_version(_KA) == "unknown"

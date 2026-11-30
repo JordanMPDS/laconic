@@ -91,7 +91,11 @@ For the project flag, in a repository you do not mind writing a file into:
 
 The judge is a panel of sonnet, opus and kimi, so `judge.py` needs the `kimi`
 CLI on `PATH`, logged in to the Kimi Code subscription with `kimi login`. It
-refuses at startup without it.
+refuses at startup without it. When kimi refuses with its five-hour usage
+limit, a pass stops asking it for ten minutes at a time; its monthly limit,
+for the rest of the pass. A sonnet and opus split then waits for kimi's vote,
+does not count toward `--max-consecutive-failures`, and is counted in the
+pass's closing warning ([#621]).
 
 ```bash
 python3 evals/bench/run.py \
@@ -223,6 +227,7 @@ publication, `benchmark-2026-09-24.json`, carries the per-run stamp.
 [#439]: https://github.com/JordanMPDS/laconic/issues/439
 [#441]: https://github.com/JordanMPDS/laconic/issues/441
 [#522]: https://github.com/JordanMPDS/laconic/issues/522
+[#621]: https://github.com/JordanMPDS/laconic/issues/621
 
 ## Tools
 

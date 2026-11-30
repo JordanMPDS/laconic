@@ -188,12 +188,12 @@ def draw(rng, pool, n, model, effect):
             for _ in range(n)]
 
 
-def passes(pairs, centre, rng, resamples=RESAMPLES):
+def passes(pairs, centre, rng, resamples=RESAMPLES, margin=MIN_FALL):
     def stat(ps):
         return sum(centre(e) - centre(c) for c, e in ps) / len(ps)
 
     obs = stat(pairs)
-    if math.exp(obs) > MIN_FALL:
+    if math.exp(obs) > margin:
         return False
     limit = ALPHA * (resamples + 1) - 1
     hits = 0
@@ -211,8 +211,12 @@ def passes(pairs, centre, rng, resamples=RESAMPLES):
 
 
 def point(args):
-    """Pass rate of one grid point. Picklable, for the pool."""
-    cname, n, model, effect, source, sims, resamples, seed = args
+    """Pass rate of one grid point. Picklable, for the pool.
+
+    An optional ninth element replaces the margin, for round 147's sweep.
+    """
+    cname, n, model, effect, source, sims, resamples, seed, *rest = args
+    margin = rest[0] if rest else MIN_FALL
     centre = dict(CENTRES)[cname]
     rng = random.Random(seed)
     hit = 0
@@ -220,7 +224,7 @@ def point(args):
         src = rng.choice(source)
         pairs = [([rng.choice(src[c])[0] for _ in range(n)],
                   draw(rng, src[c], n, model, effect)) for c in sfc.TARGET]
-        hit += passes(pairs, centre, rng, resamples)
+        hit += passes(pairs, centre, rng, resamples, margin)
     return hit / sims
 
 

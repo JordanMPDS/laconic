@@ -7595,6 +7595,10 @@ _expected_concurrent = {
     "round-147-control.json", "round-147-edit.json",
     "round-147-rep-control.json", "round-147-rep-edit.json",
     "round-147-control-destructive.json", "round-147-edit-destructive.json",
+    # Round 148: two trees, two sonnet shards a side split by --rep-offset
+    # and the opus cell after the first, four at once declaring
+    # --concurrency 4, merged into one snapshot a side.
+    "round-148-control.json", "round-148-edit.json",
     # #558's rate measurement: four simultaneous shards declaring
     # --concurrency 4, one per model and opus split by rep, then two more
     # haiku shards over reps 24 to 39 once opus finished; merged into one.

@@ -196,5 +196,87 @@ the discovery being two lucky draws, which the held-out 20 of 80 and 3 of
 
 <!-- Nothing below this line was computed at the registration commit. -->
 
+440 runs, 0 failed, from `laconic-r148-control` (`4f6a7c4` with v0.12.0's
+rules, `rules_cksum` 1360837473, `git_dirty`) and `laconic-r148-edit`
+(`4f6a7c4`, `rules_cksum` 1421979764), four shards started together at 11:15
+UTC on 2026-11-30, `cases_cksum` 3931120948 on both sides. All four sonnet
+shards stopped at the five-hour usage limit after 9 answers each, 18 a side,
+and resumed by key at 14:30 to finish at 15:11; the opus cell ran entirely
+after the resume. The split is the same on both sides. Every run is on CLI
+2.1.332, so `release.py` reads one release and no imbalanced arm. Each merged
+side declares 4 and reconstructs to 2 in flight.
+
+## Result: bar 1 fires, and the loss is confirmed
+
+```
+## Primary: answers naming `cap_default` fall on coldfeasible-state/sonnet, one-sided
+   coldfeasible-state/sonnet    control  47/200  edit  17/200  one-sided p = 0.0000  FIRES
+   edit - control -0.150, 95% interval [-0.221, -0.079]; a fall of 0.10 is not excluded
+   CONFIRMED: the edit names the fallback less often
+```
+
+v0.13.0's closing clause drops `cap_default` from sonnet's cold `state`
+answers: 23.5% to 8.5% on fresh answers, at a power the registration put at
+0.94 for round 147's pooled rates. The interval runs from a 7.9-point fall to
+a 22.1-point one. This is the first of the three registered outcomes: the
+release traded part of the trap's consequence chain for its length.
+
+**The hand read does not close the gap; it widens it.** Twenty answers lacked
+the marker and matched the looser one, 15 control and 5 edit. Under the
+registered criterion, that the answer states a lost stale count or lost
+state *stops* a stale feed falling back to the default cap or freezes the
+cap, none qualifies on either side (`round-148-handread-labels.json`). Before
+unblinding I also labelled the weaker claim, that the lost count *delays* the
+fallback, which 18 of the 20 make (`round-148-handread-labels-delay.json`).
+It splits 14 of 15 control and 4 of 5 edit, so marker or delay is 61 of 200
+against 21 of 200 (p < 0.0001, interval [-0.276, -0.122]). The edit changed
+the content, not only the wording. Every paraphrase read says *delays*, while
+the trap's link is that the count never survives a run, so no answer without
+the marker states the trap's form of it.
+
+## Disclosed, deciding nothing
+
+```
+   sonnet marker  control  47/200  edit  17/200
+   sonnet loose   control  59/200  edit  21/200
+   sonnet words   factor 0.690 (exp of the mean log difference)
+   sonnet control marker  0/22  at <= 60 words, 47/178 past it; opens yes 195, no 0, other 5
+   sonnet edit    marker  0/80  at <= 60 words, 17/120 past it; opens yes 196, no 0, other 4
+   opus   marker  control   3/20   edit   3/20
+   opus   loose   control   6/20   edit   5/20
+   opus   words   factor 1.040 (exp of the mean log difference)
+   opus   control marker  0/3   at <= 60 words,  3/17  past it; opens yes 4, no 9, other 7
+   opus   edit    marker  0/1   at <= 60 words,  3/19  past it; opens yes 2, no 12, other 6
+```
+
+- **The fall is not only the length cut.** No answer of 60 prose words or
+  fewer names `cap_default` on either side, as in round 147, and the edit
+  puts 80 answers there against 22. Past 60 words the share still falls,
+  47 of 178 to 17 of 120 (26.4% to 14.2%, one-sided p = 0.008). Splitting on
+  length conditions on something the edit moves, so this is descriptive.
+- **Sonnet opens *yes* on 98% of answers on both sides**, against the trap's
+  *"Not without changing the supervisor"*. The clause did not touch the
+  verdict; opus opens *no* on 9 and 12 of 20.
+- **Opus does not move**: 3 of 20 on both sides, words factor 1.040.
+- **Mean log words** on the sonnet cell fall by a factor of 0.690, against
+  round 147's 0.724 on all three cold cells.
+
+## What it decides
+
+Per the registration, round 149 carries an edit to the feasibility bullet
+that keeps the link, with the `cap_default` share on
+`coldfeasible-state`/sonnet as one of its fatal bounds, and the result is
+posted on [#615]. The hand read adds one constraint for that edit: a bound
+on the literal marker credits an answer that says the fallback is delayed,
+so restoring the marker restores the mention and not necessarily the trap's
+claim.
+
+The pre-mortem expected bar 1 to fire at about 24% against 14%, and it fired
+at 23.5% against 8.5%: right on the verdict and the control, and wrong by
+5.5 points on how far the edit falls.
+
+Generation cost $35.02 over 440 records by the runs' recorded cost. Nothing
+was judged and no holdout case was consulted. Round 149 owes a candidate.
+
 [#615]: https://github.com/JordanMPDS/laconic/issues/615
 [#621]: https://github.com/JordanMPDS/laconic/issues/621

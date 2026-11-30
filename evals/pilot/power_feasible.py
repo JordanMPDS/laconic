@@ -66,7 +66,7 @@ def load(paths):
     out = []
     for p in paths:
         meta, cells = sfl.runs(p)
-        if meta.get("rules_cksum") != MASTER:
+        if str(meta.get("rules_cksum")) != str(MASTER):
             sys.exit("%s: rules_cksum %s is not master's %s"
                      % (p, meta.get("rules_cksum"), MASTER))
         out.append((Path(p).name, {c: [(math.log(max(words(r), 1)),

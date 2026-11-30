@@ -169,4 +169,107 @@ clause.
 
 <!-- Nothing below this line was computed at the registration commit. -->
 
+Zero calls. The scorer's first run refused every sample, because
+`rules_cksum` is stored as a string and `MASTER` was an integer; the
+comparison now reads both as strings, which changes no statistic. The grid
+then ran in 19 minutes on four processes.
+
+```
+## drift: master's samples, per cell
+   sample                       replay   n median lists  shadow   n median lists  state    n median lists
+   round-140-edit.json                   10  143.2  6/10           10   99.7  4/10           10  105.4  1/10
+   round-140-rep-edit.json               10  137.0  6/10           10  107.5  4/10           10   91.5  3/10
+   round-143-control.json                20   91.0  6/20           20  105.5  7/20           20   95.0  7/20
+   round-144-control.json                20  108.5  7/20           20   80.5  4/20           20  125.3 12/20
+   round-145-control.json                20  122.5  9/20           20  121.0  5/20           20   87.5  5/20
+   median log words   statistic 0.0615  permutation p = 0.8093  (decides D4)
+   mean log words     statistic 0.0245  permutation p = 0.5825  (disclosed)
+   list share         statistic 15.9084  permutation p = 0.2028  (disclosed)
+## asymptote: population factor when list share falls to s x master's
+   median s=0.75 0.921  s=0.50 0.851  s=0.25 0.812  s=0.00 0.794
+   mean   s=0.75 0.954  s=0.50 0.911  s=0.25 0.869  s=0.00 0.830
+## power: median statistic, pooled master answers, 2000 simulated rounds a point
+   scale f=1.00  f=0.95  f=0.90  f=0.85  f=0.80
+   n=10   0.052   0.099   0.166   0.285   0.412
+   n=20   0.046   0.106   0.205   0.367   0.542
+   n=40   0.052   0.121   0.286   0.483   0.704
+   n=60   0.051   0.159   0.327   0.575   0.786
+   share s=0.75  s=0.50  s=0.25  s=0.00
+   n=10   0.108   0.186   0.327   0.462
+   n=20   0.130   0.276   0.495   0.671
+   n=40   0.183   0.414   0.700   0.882
+   n=60   0.225   0.533   0.815   0.944
+   smallest n at power 0.80: scale 0.85 -> none <= 60, share 0.25 -> 60
+   round 143's factor 0.839 at n=20: 0.414
+   block (disclosed), n=20: f=1.00 0.058  f=0.85 0.376
+## power: mean statistic, pooled master answers, 2000 simulated rounds a point
+   scale f=1.00  f=0.95  f=0.90  f=0.85  f=0.80
+   n=10   0.054   0.119   0.239   0.452   0.675
+   n=20   0.049   0.170   0.384   0.691   0.912
+   n=40   0.022   0.164   0.510   0.858   0.985
+   n=60   0.009   0.111   0.525   0.920   0.998
+   share s=0.75  s=0.50  s=0.25  s=0.00
+   n=10   0.117   0.212   0.388   0.595
+   n=20   0.154   0.349   0.604   0.852
+   n=40   0.140   0.412   0.747   0.941
+   n=60   0.095   0.368   0.798   0.981
+   smallest n at power 0.80: scale 0.85 -> 40, share 0.25 -> none <= 60
+   round 143's factor 0.839 at n=20: 0.753
+   block (disclosed), n=20: f=1.00 0.041  f=0.85 0.688
+```
+
+### The rules, applied
+
+- **D1: mean log words replaces the median.** Its first clause holds. At 20
+  reps mean log words passes 0.691 against the median's 0.367 at scale
+  0.85, +0.324, and 0.604 against 0.495 at share 0.25, +0.109, with a pass
+  rate of 0.049 at `f` = 1.00. The second clause does not: the median's
+  asymptote at `s` = 0 is 0.794, under the margin.
+- **D2: the margin cannot be bought at 60 a side on these cells.** Mean log
+  words reaches 0.80 at scale 0.85 by 40 reps (0.858) and does not at share
+  0.25 by 60 (0.798, within one Monte Carlo standard error of the bar, and
+  read as the rule is written). The median fails the other way round: 0.815
+  at share 0.25 by 60, and 0.575 at scale 0.85. A round on [#615] has to
+  change the margin or the cells before it is registered, and say which.
+- **D3: round 143's rejection is uninformative.** The registered median
+  passes 0.414 of rounds at round 143's factor, 0.839, at 20 reps. Its
+  closing clause is not shown ineffective, and its verdict stands.
+- **D4: no detectable drift.** p = 0.809 on the medians. Master's spread of
+  91.0 to 143.2 on `replay` is within what samples of 10 and 20 from one
+  distribution produce. The block draw agrees: 0.376 and 0.688 against the
+  pooled 0.367 and 0.691.
+
+### Disclosed, deciding nothing
+
+- **Why the margin binds.** On the share model, mean log words' asymptote
+  is 0.869 at `s` = 0.25 and 0.911 at 0.50, so the gate sits close to the
+  effect's own value. Past 40 reps its power stops rising at 0.25 and falls
+  at 0.50 and 0.75, because the observed factor concentrates on a true value
+  above 0.90. The registered 0.90 margin is a statement about effect size
+  that these effects only just meet; reps do not fix that.
+- **The median moves more than the mean under list removal**, 0.794
+  against 0.830 at `s` = 0, which is the opposite of the argument the share
+  model was adopted on. With a third of answers listing, master's median
+  sits high in the no-list shape and falls through it as lists go. The
+  median still loses on power at 20 reps under the share model, because a
+  median of a two-shape sample is the noisier estimator.
+- **The pre-mortem got one of three.** The median read under 0.50 at round
+  143's factor, as predicted. Mean log words beat it under both models, not
+  only under share, and by most under scale; and D1 fired on its first
+  clause, not its second.
+
+## Result
+
+A measuring round, so nothing is accepted or rejected. At round 143's
+instrument, 20 answers a cell a side and the registered median, the primary
+detects an edit that shortens sonnet's cold feasibility answers by 15% about
+one time in three, and the one round that read an effect that size
+(round 143, factor 0.839) was rejected on a test that passes it 0.41 of the
+time. Master's sample-to-sample spread shows no drift beyond sampling,
+which five small samples can only fail to detect. Mean log words is the
+better statistic at both design effects at every rep count up to 40.
+Neither statistic reaches power 0.80 at both design effects at 60
+answers a cell under the 0.90 margin, so round 147, if it is on [#615], has
+to register a different margin or more cells, and score mean log words.
+
 [#615]: https://github.com/JordanMPDS/laconic/issues/615
